@@ -881,8 +881,8 @@ class CS3IPlayer : IPlayer {
             )
         }
 
-        private const val FAST_BUFFER_FOR_PLAYBACK_MS = 1500
-        private const val FAST_BUFFER_AFTER_REBUFFER_MS = 3500
+        private const val FAST_BUFFER_FOR_PLAYBACK_MS = 1200
+        private const val FAST_BUFFER_AFTER_REBUFFER_MS = 2500
         private val SDK_INT_FOR_CODEC get() = android.os.Build.VERSION.SDK_INT
 
         private fun getCache(context: Context, cacheSize: Long): SimpleCache? {
@@ -1356,6 +1356,7 @@ class CS3IPlayer : IPlayer {
                             30000,
                             true
                         )
+                        .setPrioritizeTimeOverSizeThresholds(cacheSize <= 0)
                         .setBufferDurationsMs(
                             // `minBufferMs` must never exceed `maxBufferMs` or ExoPlayer's
                             // DefaultLoadControl throws IllegalArgumentException on build().

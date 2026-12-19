@@ -38,11 +38,12 @@ object ImageLoader {
     private const val TAG = "CoilImgLoader"
     internal fun buildImageLoader(context: PlatformContext): ImageLoader {
         val isBrokenHardware = hasPotentialBrokenHardware()
+        val isTvLayout = com.lagradost.cloudstream3.ui.settings.Globals.isLayout(
+            com.lagradost.cloudstream3.ui.settings.Globals.TV
+        )
         return ImageLoader.Builder(context)
             // TV: bỏ hiệu ứng mờ dần để cuộn danh sách poster mượt hơn trên GPU yếu
-            .crossfade(if (com.lagradost.cloudstream3.ui.settings.Globals.isLayout(
-                    com.lagradost.cloudstream3.ui.settings.Globals.TV
-                )) 0 else 200)
+            .crossfade(if (isTvLayout) 0 else 200)
             .allowHardware(SDK_INT >= 28 && !isBrokenHardware)
             .diskCachePolicy(CachePolicy.ENABLED)
             .networkCachePolicy(CachePolicy.ENABLED)
@@ -50,11 +51,9 @@ object ImageLoader {
                 MemoryCache.Builder().maxSizePercent(
                     context,
                     // TV có nhiều poster hiển thị cùng lúc + dùng largeHeap -> nới 15%
-                    if (com.lagradost.cloudstream3.ui.settings.Globals.isLayout(
-                            com.lagradost.cloudstream3.ui.settings.Globals.TV
-                        )) 0.15 else 0.1
+                    if (isTvLayout) 0.15 else 0.1
                 )
-                    .strongReferencesEnabled(false)
+                    .strongReferencesEnabled(true)
                     .build()
             }
             .diskCache {

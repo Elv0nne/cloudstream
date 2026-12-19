@@ -40,13 +40,15 @@ fun buildDefaultClient(context: Context): OkHttpClient {
 //  - Dispatcher mặc định chỉ cho 5 request đồng thời / host, làm nghẽn các extension
 //    gọi song song (apmap) tới cùng 1 site.
 // Giờ cả 3 đều là singleton dùng chung cho mọi client (newBuilder() cũng thừa hưởng).
+private val conscryptInstalled = java.util.concurrent.atomic.AtomicBoolean(false)
+
 private val sharedConnectionPool by lazy {
-    okhttp3.ConnectionPool(maxIdleConnections = 16, keepAliveDuration = 5, timeUnit = java.util.concurrent.TimeUnit.MINUTES)
+    okhttp3.ConnectionPool(maxIdleConnections = 24, keepAliveDuration = 5, timeUnit = java.util.concurrent.TimeUnit.MINUTES)
 }
 private val sharedDispatcher by lazy {
     okhttp3.Dispatcher().apply {
         maxRequests = 64
-        maxRequestsPerHost = 16
+        maxRequestsPerHost = 20
     }
 }
 @Volatile
@@ -61,7 +63,9 @@ private fun getSharedHttpCache(context: Context): Cache =
 
 /** Only use ignoreSSL if you know what you are doing*/
 fun buildDefaultClient(context: Context, ignoreSSL: Boolean = false): OkHttpClient {
-    safe { Security.insertProviderAt(Conscrypt.newProvider(), 1) }
+    if (conscryptInstalled.compareAndSet(false, true)) {
+        safe { Security.insertProviderAt(Conscrypt.newProvider(), 1) }
+    }
     
     val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
     val dns = settingsManager.getInt(context.getString(R.string.dns_key), 0)
