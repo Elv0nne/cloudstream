@@ -1406,14 +1406,15 @@ class CS3IPlayer : IPlayer {
             }
             if (effectiveDiskCache <= 0L) {
                 onlineSource
-        } else {
-            if (simpleCache == null)
+            } else {
+                if (simpleCache == null) {
                     simpleCache = getCache(context, effectiveDiskCache)
+                }
 
                 CacheDataSource.Factory().apply {
-                simpleCache?.let { setCache(it) }
-                setUpstreamDataSourceFactory(onlineSource)
-            }
+                    simpleCache?.let { setCache(it) }
+                    setUpstreamDataSourceFactory(onlineSource)
+                }
             }
         }
 
